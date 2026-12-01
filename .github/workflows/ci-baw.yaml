@@ -19,6 +19,11 @@ on:
       - '.github/workflows/ci-baw.yaml'
   workflow_dispatch:
 
+#newer push to the same PR cancels the old run, main runs are never cancelled
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     name: Build & Test - ${{ matrix.service }}
