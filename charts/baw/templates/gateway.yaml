@@ -1,0 +1,74 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: baw-gateway
+  namespace: {{ .Values.namespace }}
+spec:
+  gatewayClassName: {{ .Values.gateway.className }}
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: {{ .Values.gateway.httpPort }}
+      hostname: {{ .Values.gateway.host | quote }}
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      protocol: HTTPS
+      port: {{ .Values.gateway.httpsPort }}
+      hostname: {{ .Values.gateway.host | quote }}
+      tls:
+        mode: Terminate #tls ends at gateway
+        certificateRefs:
+          - kind: Secret
+            name: baw-tls-secret
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+#http only redirects to https
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: baw-http-redirect
+  namespace: {{ .Values.namespace }}
+spec:
+  parentRefs:
+    - name: baw-gateway
+      sectionName: http
+  hostnames:
+    - {{ .Values.gateway.host | quote }}
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            port: 443 #external port, not listener port
+            statusCode: 301
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: baw-routes
+  namespace: {{ .Values.namespace }}
+spec:
+  parentRefs:
+    - name: baw-gateway
+      sectionName: https
+  hostnames:
+    - {{ .Values.gateway.host | quote }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      backendRefs:
+        - name: api-gateway
+          port: {{ .Values.apiGateway.port }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: frontend
+          port: {{ .Values.frontend.port }}

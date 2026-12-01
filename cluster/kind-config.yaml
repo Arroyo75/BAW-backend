@@ -1,0 +1,20 @@
+#local cluster: cilium cni, no kube-proxy
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: baw
+networking:
+  disableDefaultCNI: true #cilium installed by bootstrap
+  kubeProxyMode: none #replaced by cilium
+nodes:
+  - role: control-plane
+  - role: worker
+    labels:
+      gateway: "true" #cilium envoy listens on this node
+    extraPortMappings:
+      - containerPort: 8080 #gateway http listener
+        hostPort: 80
+        listenAddress: "127.0.0.1" #reachable only from this machine
+      - containerPort: 8443 #gateway https listener
+        hostPort: 443
+        listenAddress: "127.0.0.1"
+  - role: worker

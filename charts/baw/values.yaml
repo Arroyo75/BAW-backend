@@ -74,9 +74,12 @@ frontend:
       memory: "128Mi"
       cpu: "100m"
 
-ingress:
-  className: nginx
+gateway:
+  className: cilium
   host: baw.local
+  httpPort: 8080 #mapped to host 80 by kind
+  httpsPort: 8443 #mapped to host 443 by kind
+  clusterIssuer: selfsigned-issuer
 
 probes:
   initialDelaySeconds: 60
