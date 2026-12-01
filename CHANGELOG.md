@@ -1,3 +1,10 @@
+## [1.3.2](https://github.com/Arroyo75/BAW-backend/compare/v1.3.1...v1.3.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* harden auth flow and gateway rate limiting ([12c8945](https://github.com/Arroyo75/BAW-backend/commit/12c8945216e2de3b4fe7932bff130e643029fd61))
+
 ## [1.3.1](https://github.com/Arroyo75/BAW-backend/compare/v1.3.0...v1.3.1) (2026-06-14)
 
 
