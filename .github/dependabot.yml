@@ -1,0 +1,41 @@
+#weekly dependency update PRs, grouped to limit noise
+version: 2
+updates:
+  - package-ecosystem: maven
+    directories:
+      - /user-service
+      - /dog-service
+      - /rating-service
+      - /api-gateway
+    schedule:
+      interval: weekly
+    groups:
+      spring:
+        patterns:
+          - "org.springframework*"
+      maven-plugins:
+        patterns:
+          - "org.owasp*"
+          - "org.cyclonedx*"
+    commit-message:
+      prefix: fix #patch release after merge
+      include: scope
+
+  - package-ecosystem: docker
+    directories:
+      - /user-service
+      - /dog-service
+      - /rating-service
+      - /api-gateway
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: fix
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
