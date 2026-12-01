@@ -8,7 +8,7 @@ on:
       - 'dog-service/**'
       - 'rating-service/**'
       - 'api-gateway/**'
-      - '.github/workflows/ci-baw.yml'
+      - '.github/workflows/ci-baw.yaml'
   pull_request:
     branches: [ main ]
     paths:
@@ -16,7 +16,7 @@ on:
       - 'dog-service/**'
       - 'rating-service/**'
       - 'api-gateway/**'
-      - '.github/workflows/ci-baw.yml'
+      - '.github/workflows/ci-baw.yaml'
   workflow_dispatch:
 
 jobs:

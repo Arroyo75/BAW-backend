@@ -52,14 +52,14 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(
-            @RequestHeader("Authorization") String authHeader,
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             @CookieValue(name = "refreshToken", required = false) String refreshToken,
             HttpServletResponse response) {
 
-        if(refreshToken != null) {
-            String accessToken = authHeader.replace("Bearer ", "");
-            authService.logout(accessToken, refreshToken);
-        }
+        String accessToken = (authHeader != null && authHeader.startsWith("Bearer "))
+                ? authHeader.substring(7)
+                : null;
+        authService.logout(accessToken, refreshToken);
 
         CookieUtils.clearRefreshTokenCookie(response);
         return ResponseEntity.noContent().build();

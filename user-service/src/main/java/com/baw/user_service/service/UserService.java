@@ -85,7 +85,7 @@ public class UserService implements IUserService{
             if (userRepository.existsByUsername(request.getUsername())) {
                 throw new AlreadyExistsException("Username taken");
             }
-            user.setEmail(request.getUsername());
+            user.setUsername(request.getUsername());
         }
 
         if (request.getFirstName() != null) {

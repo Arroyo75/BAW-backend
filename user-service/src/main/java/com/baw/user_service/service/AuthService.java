@@ -12,6 +12,7 @@ import com.baw.user_service.repository.UserRepository;
 import com.baw.user_service.request.CreateUserRequest;
 import com.baw.user_service.request.LoginRequest;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +34,9 @@ public class AuthService implements IAuthService {
     private final TokenRepository tokenRepository;
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;
+
+    @Value("${jwt.expiration}")
+    private long accessTokenExpiration;
 
     @Value(("${jwt.refresh-expiration}"))
     private long refreshTokenExpiration;
@@ -79,7 +83,7 @@ public class AuthService implements IAuthService {
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
                 .tokenType("Bearer")
-                .expiresIn(refreshTokenExpiration)
+                .expiresIn(accessTokenExpiration)
                 .userId(user.getId())
                 .roles(user.getRoles())
                 .build();
@@ -87,7 +91,7 @@ public class AuthService implements IAuthService {
 
     @Override
     public AuthDTO refresh(String refreshTokenValue) {
-        RefreshToken stored = tokenRepository.findByToken(refreshTokenValue)
+        RefreshToken stored = tokenRepository.findByToken(tokenService.hashToken(refreshTokenValue))
                 .orElseThrow(() -> {
                     log.warn("Refresh failed - token not found");
                     return new InvalidTokenException("Invalid refresh token");
@@ -120,7 +124,7 @@ public class AuthService implements IAuthService {
                 .accessToken(newAccessToken)
                 .refreshToken(newRefreshToken)
                 .tokenType("Bearer")
-                .expiresIn(refreshTokenExpiration)
+                .expiresIn(accessTokenExpiration)
                 .userId(user.getId())
                 .roles(user.getRoles())
                 .build();
@@ -128,16 +132,27 @@ public class AuthService implements IAuthService {
 
     @Override
     public void logout(String accessToken, String refreshTokenValue) {
-        Claims claims = tokenService.validateToken(accessToken);
-        long remaining = claims.getExpiration().getTime() - System.currentTimeMillis();
-        tokenService.blacklist(claims.getId(), remaining);
+        //blacklist access token even without refresh cookie
+        if (accessToken != null) {
+            try {
+                Claims claims = tokenService.validateToken(accessToken);
+                long remaining = claims.getExpiration().getTime() - System.currentTimeMillis();
+                if (remaining > 0) {
+                    tokenService.blacklist(claims.getId(), remaining);
+                }
+                log.info("Logout: userId={}, jti={}", claims.getSubject(), claims.getId());
+            } catch (JwtException e) {
+                log.warn("Logout with invalid access token: reason={}", e.getMessage());
+            }
+        }
 
-        tokenRepository.findByToken(refreshTokenValue)
-                .ifPresent(rt -> {
-                    log.info("Logout: userId={}, jti={}", rt.getUser().getId(), claims.getId());
-                    rt.setRevoked(true);
-                    tokenRepository.save(rt);
-                });
+        if (refreshTokenValue != null) {
+            tokenRepository.findByToken(tokenService.hashToken(refreshTokenValue))
+                    .ifPresent(rt -> {
+                        rt.setRevoked(true);
+                        tokenRepository.save(rt);
+                    });
+        }
     }
 
     private String createRefreshToken(User user) {
@@ -148,7 +163,7 @@ public class AuthService implements IAuthService {
         String token = tokenService.generateRefreshToken(user);
 
         RefreshToken entity = new RefreshToken();
-        entity.setToken(token);
+        entity.setToken(tokenService.hashToken(token)); //only the hash is persisted
         entity.setUser(user);
         entity.setFamily(family);
         entity.setExpiresAt(Instant.now().plusMillis(refreshTokenExpiration));

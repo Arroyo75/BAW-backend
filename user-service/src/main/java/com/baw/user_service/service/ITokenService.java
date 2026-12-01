@@ -8,4 +8,5 @@ public interface ITokenService {
     String generateAccessToken(User user);
     String generateRefreshToken(User user);
     Claims validateToken(String token);
+    String hashToken(String token);
 }

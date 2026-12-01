@@ -130,3 +130,5 @@ charts/baw/old.yaml
 
 argocd-pass-decoded.txt
 argocd-pass.txt
+
+scripts/*
