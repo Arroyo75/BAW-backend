@@ -43,7 +43,6 @@ spec:
         - type: RequestRedirect
           requestRedirect:
             scheme: https
-            port: 443 #external port, not listener port
             statusCode: 301
 ---
 apiVersion: gateway.networking.k8s.io/v1
