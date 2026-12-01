@@ -121,6 +121,8 @@ jobs:
     name: Container Scanning - ${{ matrix.service }}
     runs-on: ubuntu-latest
     permissions:
+      contents: read
+      actions: read #upload-sarif reads workflow run info
       security-events: write
     strategy:
       matrix:
