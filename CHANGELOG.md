@@ -1,3 +1,16 @@
+# [1.4.0](https://github.com/Arroyo75/BAW-backend/compare/v1.3.2...v1.4.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* drop explicit port from https redirect ([091f177](https://github.com/Arroyo75/BAW-backend/commit/091f177a075d5aa03768cd68fd6ffe682b28d74a))
+* upgrade dependencies to spring boot 4.2.0 ([c4448e3](https://github.com/Arroyo75/BAW-backend/commit/c4448e35c426181396a43412b53a7ad266a0d757))
+
+
+### Features
+
+* migrate to kind with cilium and gateway api ([a705d2e](https://github.com/Arroyo75/BAW-backend/commit/a705d2eec7464acbc415df01e8708470e1c0695d))
+
 ## [1.3.2](https://github.com/Arroyo75/BAW-backend/compare/v1.3.1...v1.3.2) (2026-12-01)
 
 
