@@ -62,9 +62,9 @@ apiGateway:
       cpu: "500m"
 
 frontend:
-  image: docker.io/library/baw-frontend
+  image: docker.io/library/baw-frontend #local image via kind load until ghcr image after org move
   tag: latest
-  port: 80
+  port: 8080 #nginx-unprivileged
   replicas: 1
   resources:
     requests:

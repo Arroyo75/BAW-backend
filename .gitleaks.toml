@@ -8,6 +8,10 @@ paths = [
 ]
 
 [[allowlists]]
+description = "Old RSA key hardcoded in early KeyConfig, replaced and never used since (verified by fingerprint)"
+commits = ["34a6580a92e0bb702cfdad02ca949d681828ea5c"]
+
+[[allowlists]]
 description = "Sealed Secrets are encrypted and safe to commit"
 paths = [
     '''charts/baw/templates/sealed-secrets/.*\.yaml''',

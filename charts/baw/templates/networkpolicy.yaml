@@ -66,27 +66,8 @@ spec:
             - port: {{ .Values.apiGateway.port | quote }}
               protocol: TCP
 ---
-#frontend nginx proxies /api to api-gateway
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: frontend-policy
-  namespace: {{ .Values.namespace }}
-spec:
-  podSelector:
-    matchLabels:
-      app: frontend
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - podSelector:
-            matchLabels:
-              app: api-gateway
-      ports:
-        - port: {{ .Values.apiGateway.port }}
----
-#api-gateway: from frontend and prometheus, to services and redis
+#frontend serves static files only, no egress besides dns (default deny)
+#api-gateway: from prometheus, to services and redis
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -101,9 +82,6 @@ spec:
     - Egress
   ingress:
     - from:
-        - podSelector:
-            matchLabels:
-              app: frontend
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: monitoring
